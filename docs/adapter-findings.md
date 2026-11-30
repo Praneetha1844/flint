@@ -16,7 +16,7 @@ claude -p --input-format stream-json --output-format stream-json --verbose
 - **Approvals:** the CLI emits `control_request` with `request.subtype = "can_use_tool"`. The request carries `tool_name`, `input`, `tool_use_id` and `permission_suggestions`. Flint replies with `{"type":"control_response","response":{"subtype":"success","request_id":"<id>","response":{"behavior":"allow"|"deny","updatedInput":<input>}}}`.
 - `--permission-prompt-tool stdio` is missing from `--help` but works. Without it, `--permission-prompts host` denies silently and emits `system/permission_denied`.
 - **Streaming events:** `system/init`, `stream_event` (`content_block_start`, `text_delta`, `input_json_delta`, `message_stop`), `assistant` (complete messages, `tool_use` blocks), `user` (`tool_result` blocks), `rate_limit_event`, `result/success` (cost, usage, `session_id`).
-- **Cost note:** a trivial task cost about $0.16 because the user's global instructions, plugins and hooks load into context. Flint should pass `--bare` (skips hooks) or a restricted `--setting-sources` to the adapter.
+- **Cost note:** a trivial task cost about $0.16 because the user's global instructions, plugins and hooks load into context. Do **not** pass `--bare`: it skips keychain and OAuth, so the CLI would need `ANTHROPIC_API_KEY` and the no-key goal breaks. To trim context, try `--setting-sources` and `--strict-mcp-config` instead. This is untested.
 - **Resume:** `--resume <session-id>`.
 
 ## OpenCode (HTTP server plus SSE)
