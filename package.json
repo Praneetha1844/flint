@@ -9,10 +9,13 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc -p packages/core --noEmit && tsc -p bench --noEmit && tsc -p apps/desktop --noEmit",
-    "bench": "tsx bench/src/run.ts"
+    "bench": "tsx bench/src/run.ts",
+    "docs:pdf": "node tools/build-docs.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "markdown-it": "^15.0.3",
+    "pdfjs-dist": "^6.5.438",
     "tsx": "^4.23.15",
     "typescript": "^5.9.0",
     "vitest": "^5.1.0"
