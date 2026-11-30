@@ -4,24 +4,35 @@ import { motion } from "motion/react";
 import { FileDiff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import type { FileChange } from "@/server/changes";
+import { langFor, useHighlight } from "@/lib/highlight";
+import { usePrefs } from "@/lib/prefs";
+import type { DiffLine, FileChange } from "@/server/changes";
 
 const sign = { add: "+", del: "−", ctx: " ", hunk: "" } as const;
 
 function Diff({ file }: { file: FileChange }) {
+  const { prefs } = usePrefs();
+  // Split into hunks; each is highlighted on its own.
+  const hunks: DiffLine[][] = [];
+  for (const l of file.lines) (l.kind === "hunk" ? hunks.push([l]) : (hunks[hunks.length - 1] ?? (hunks.push([]), hunks[0]!)).push(l));
+  const tokens = useHighlight(hunks.map((h) => h.filter((l) => l.kind !== "hunk").map((l) => l.text)), langFor(file.path), prefs.theme);
+
   return (
     <div className="code" style={{ whiteSpace: "pre", width: "max-content", minWidth: "100%" }}>
-      {file.lines.map((l, i) =>
-        l.kind === "hunk" ? (
-          <div key={i} className="meta mono" style={{ padding: "8px 20px", fontSize: 11 }}>{l.text}</div>
-        ) : (
-          <div key={i} className={l.kind === "add" ? "add" : l.kind === "del" ? "del" : undefined} style={{ display: "flex", paddingRight: 16 }}>
-            <span className="ln">{l.kind === "add" ? l.new : l.old}</span>
-            <span style={{ width: 16, flex: "none", color: l.kind === "add" ? "var(--ok)" : l.kind === "del" ? "var(--bad)" : "var(--t3)" }}>{sign[l.kind]}</span>
-            <span>{l.text}</span>
-          </div>
-        ),
-      )}
+      {hunks.map((h, hi) => {
+        let n = 0;
+        return h.map((l, i) => {
+          if (l.kind === "hunk") return <div key={`${hi}-${i}`} className="meta mono" style={{ padding: "8px 20px", fontSize: 11 }}>{l.text}</div>;
+          const toks = tokens?.[hi]?.[n++];
+          return (
+            <div key={`${hi}-${i}`} className={l.kind === "add" ? "add" : l.kind === "del" ? "del" : undefined} style={{ display: "flex", paddingRight: 16 }}>
+              <span className="ln">{l.kind === "add" ? l.new : l.old}</span>
+              <span style={{ width: 16, flex: "none", color: l.kind === "add" ? "var(--ok)" : l.kind === "del" ? "var(--bad)" : "var(--t3)" }}>{sign[l.kind]}</span>
+              <span>{toks ? toks.map((t, k) => <span key={k} style={{ color: t.color, fontStyle: t.fontStyle && t.fontStyle & 1 ? "italic" : undefined }}>{t.content}</span>) : l.text}</span>
+            </div>
+          );
+        });
+      })}
     </div>
   );
 }
