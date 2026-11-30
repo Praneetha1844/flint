@@ -30,6 +30,7 @@ export type Live = {
   abort?: AbortController;
   running: boolean;
   first: boolean;
+  idleTimer?: ReturnType<typeof setTimeout>;
 };
 
 type State = { sessions: Map<string, Live>; keys: { anthropic?: string; openai?: string } };
@@ -54,8 +55,12 @@ const push = (live: Live, e: FlintEvent) => {
   for (const l of live.listeners) l(e);
 };
 
+/** How long a finished session keeps its agent process (for example an OpenCode server) before it is stopped. */
+const IDLE_MS = Number(process.env.FLINT_IDLE_MS ?? 5 * 60_000);
+
 export function startRun(live: Live, prompt: string): void {
   if (live.running) throw new Error("This session is already running.");
+  clearTimeout(live.idleTimer);
   live.running = true;
   live.abort = new AbortController();
   const first = live.first;
@@ -75,6 +80,9 @@ export function startRun(live: Live, prompt: string): void {
       push(live, { type: "done", reason: "error" });
     } finally {
       live.running = false;
+      // The agent keeps its own conversation, so the next message simply starts the process again.
+      live.idleTimer = setTimeout(() => void live.backend.dispose?.().catch(() => {}), IDLE_MS);
+      live.idleTimer.unref?.();
     }
   })();
 }

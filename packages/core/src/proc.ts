@@ -1,10 +1,13 @@
-import { spawn } from "node:child_process";
+import { spawnSync } from "node:child_process";
 
-/** Kills one process and everything it started, by PID. Never kills by image name. */
+/**
+ * Kills one process and everything it started, by PID, and waits until it is done. Never kills by image name.
+ * It waits on purpose: a script that exits right after calling it must not leave the process behind.
+ */
 export function killTree(pid: number | undefined): void {
   if (pid === undefined) return;
   try {
-    if (process.platform === "win32") spawn("taskkill", ["/pid", String(pid), "/T", "/F"], { windowsHide: true });
+    if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"], { windowsHide: true, timeout: 5000 });
     else process.kill(pid, "SIGKILL");
   } catch {
     // already gone

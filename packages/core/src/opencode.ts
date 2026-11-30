@@ -105,6 +105,8 @@ export function createOpenCodeBackend(opts: { model?: { providerID: string; mode
       windowsHide: true,
       stdio: "ignore",
     });
+    // If this process exits or crashes while the server is up, take the server down with it.
+    process.once("exit", () => killTree(child.pid));
     const s = { url: `http://127.0.0.1:${port}`, auth: "Basic " + Buffer.from(`opencode:${password}`).toString("base64"), child };
     for (let i = 0; i < 80; i++) {
       try {
