@@ -117,7 +117,7 @@ button.chip:hover { background: var(--bg-3); }
 .del { background: var(--bad-wash); }
 .ln { display: inline-block; width: 40px; padding-right: 10px; text-align: right; color: var(--t3); user-select: none; flex: none; }
 .seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--r2); background: var(--bg-1); border: 1px solid var(--line-soft); }
-.seg > button { height: 24px; padding: 0 10px; border: 0; border-radius: 4px; background: transparent; color: var(--t3); font: 500 12px/1 var(--sans); cursor: pointer; transition: background .12s var(--ease), color .12s var(--ease); }
+.seg > button { white-space: nowrap; height: 24px; padding: 0 10px; border: 0; border-radius: 4px; background: transparent; color: var(--t3); font: 500 12px/1 var(--sans); cursor: pointer; transition: background .12s var(--ease), color .12s var(--ease); }
 .seg > button:hover { color: var(--t1); }
 .seg > button.on { background: var(--bg-3); color: var(--t1); }
 
