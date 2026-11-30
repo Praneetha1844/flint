@@ -8,7 +8,7 @@
   ],
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p packages/core --noEmit && tsc -p bench --noEmit && npm --prefix apps/desktop exec tsc -- --noEmit",
+    "typecheck": "tsc -p packages/core --noEmit && tsc -p bench --noEmit && tsc -p apps/desktop --noEmit",
     "bench": "tsx bench/src/run.ts"
   },
   "devDependencies": {
