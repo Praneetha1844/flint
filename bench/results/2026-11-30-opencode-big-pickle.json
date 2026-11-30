@@ -1,0 +1,106 @@
+{
+  "startedAt": 1796019809034,
+  "tasks": [
+    "callback-to-promise",
+    "debounce",
+    "emitter-once",
+    "expr-eval",
+    "limiter-bug",
+    "lru-cache",
+    "merge-intervals",
+    "parse-csv",
+    "rename-symbol",
+    "semver-compare"
+  ],
+  "runs": [
+    {
+      "id": "opencode",
+      "label": "OpenCode",
+      "backend": "opencode",
+      "model": "opencode/big-pickle",
+      "outcomes": [
+        {
+          "task": "callback-to-promise",
+          "pass": true,
+          "steps": 7,
+          "tokens": 125652,
+          "costUsd": 0,
+          "ms": 24971
+        },
+        {
+          "task": "debounce",
+          "pass": true,
+          "steps": 5,
+          "tokens": 88613,
+          "costUsd": 0,
+          "ms": 21679
+        },
+        {
+          "task": "emitter-once",
+          "pass": true,
+          "steps": 11,
+          "tokens": 163116,
+          "costUsd": 0,
+          "ms": 46267
+        },
+        {
+          "task": "expr-eval",
+          "pass": true,
+          "steps": 7,
+          "tokens": 142453,
+          "costUsd": 0,
+          "ms": 46723
+        },
+        {
+          "task": "limiter-bug",
+          "pass": true,
+          "steps": 7,
+          "tokens": 113938,
+          "costUsd": 0,
+          "ms": 33342
+        },
+        {
+          "task": "lru-cache",
+          "pass": true,
+          "steps": 5,
+          "tokens": 108284,
+          "costUsd": 0,
+          "ms": 30105
+        },
+        {
+          "task": "merge-intervals",
+          "pass": true,
+          "steps": 6,
+          "tokens": 89727,
+          "costUsd": 0,
+          "ms": 25480
+        },
+        {
+          "task": "parse-csv",
+          "pass": true,
+          "steps": 6,
+          "tokens": 108708,
+          "costUsd": 0,
+          "ms": 27369
+        },
+        {
+          "task": "rename-symbol",
+          "pass": true,
+          "steps": 11,
+          "tokens": 110078,
+          "costUsd": 0,
+          "ms": 26142
+        },
+        {
+          "task": "semver-compare",
+          "pass": true,
+          "steps": 5,
+          "tokens": 110936,
+          "costUsd": 0,
+          "ms": 32550
+        }
+      ]
+    }
+  ],
+  "finishedAt": 1796020123730
+}
