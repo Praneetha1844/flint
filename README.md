@@ -35,7 +35,7 @@ Every backend emits the same events (`text_delta`, `tool_call`, `approval_reques
 | `packages/core` | Event schema, workspace sandbox, permission gate, tools, native loop, compaction, CLI adapters, provider detection, session log |
 | `apps/desktop` | Next.js app (UI and API routes) and the Electron shell |
 | `bench` | Ten benchmark tasks and the runner |
-| `docs` | Findings from probing the two CLIs |
+| `docs` | `architecture.md` (design and trade-offs) and `adapter-findings.md` (what the two CLIs do) |
 
 ## Run it
 
@@ -46,7 +46,10 @@ npm install
 npm run dev -w @flint/desktop            # the app in a browser at http://127.0.0.1:3210
 npm run dev:electron -w @flint/desktop   # the same, inside the desktop window
 npm run start:desktop -w @flint/desktop  # production build, then the desktop window
+npm run dist -w @flint/desktop           # Windows installer in apps/desktop/dist
+npm run dist:dir -w @flint/desktop       # unpacked app (apps/desktop/dist/win-unpacked/Flint.exe)
 npm test                                 # all tests
+npm run typecheck                        # core, bench and app
 ```
 
 ## Safety model
@@ -63,12 +66,12 @@ npm run bench -- --backends opencode --opencode-model opencode/deepseek-v4.1-fla
 npm run bench -- --backends native-anthropic --compaction off   # needs ANTHROPIC_API_KEY
 ```
 
-Each task runs in a fresh copy of a small repository. A hidden verifier outside that copy decides pass or fail. The tests in `bench/src/tasks.test.ts` check that every task fails untouched and passes with its reference solution. Claude Code runs use your subscription, so start with `--tasks clamp,slugify` to see the cost. Results appear under Benchmarks in the app.
+Each task runs in a fresh copy of a small repository. A hidden verifier outside that copy decides pass or fail. The ten tasks need real reasoning: operator precedence, LRU cache semantics, a concurrency limiter, semantic-version ordering, and event-emitter edge cases, among others. A run where the provider stalls before the agent does anything is reported as "no result" and is not counted as a failure. The tests in `bench/src/tasks.test.ts` check that every task fails untouched and passes with its reference solution. Claude Code runs use your subscription, so start with `--tasks clamp,slugify` to see the cost. Results appear under Benchmarks in the app.
 
 ## Known limits
 
 - Only Windows has been tested. The code avoids Windows-only assumptions but macOS and Linux are unverified.
-- The desktop installer is not packaged yet (no `electron-builder` step). `npm run start:desktop` runs the built app.
+- The installer is unsigned, so Windows SmartScreen will warn when it is run. macOS and Linux builds are not configured.
 - Codex CLI and Gemini CLI are detected but have no adapter yet.
 - Compaction shortens messages within one run. The next run starts from the full history.
 - The native loop has been verified against a scripted model, not against a live Anthropic or OpenAI key.
