@@ -4,7 +4,7 @@ export type Block =
   | { kind: "user"; text: string }
   | { kind: "agent"; text: string }
   | { kind: "thinking"; text: string }
-  | { kind: "tool"; id: string; name: string; input: unknown; output?: string; isError?: boolean; status: "running" | "done" | "error"; startedAt?: number; ms?: number }
+  | { kind: "tool"; id: string; name: string; input: unknown; output?: string; isError?: boolean; status: "running" | "done" | "error"; startedAt?: number; ms?: number; /** How the user answered the approval for this call, if one was needed. */ approval?: Decision }
   | { kind: "todos"; todos: Todo[] }
   | { kind: "approval"; id: string; tool: string; summary: string; detail?: string; decision?: Decision }
   | { kind: "blocked"; tool: string; summary: string; reason: string }
@@ -53,8 +53,21 @@ export function reduce(s: ViewState, e: FlintEvent, ts?: number): ViewState {
       };
     case "approval_request":
       return { ...s, blocks: [...blocks, { kind: "approval", id: e.id, tool: e.tool, summary: e.summary, detail: e.detail }] };
-    case "approval_response":
-      return { ...s, blocks: blocks.map((b) => (b.kind === "approval" && b.id === e.id ? { ...b, decision: e.decision } : b)) };
+    case "approval_response": {
+      const i = blocks.findIndex((b) => b.kind === "approval" && b.id === e.id);
+      if (i < 0) return s;
+      // Fold the answer into the tool call it was about, so the command is shown once, not twice.
+      let t = -1;
+      for (let j = i - 1; j >= Math.max(0, i - 4); j--) {
+        const b = blocks[j]!;
+        if (b.kind === "tool" && !b.approval) {
+          t = j;
+          break;
+        }
+      }
+      if (t < 0) return { ...s, blocks: blocks.map((b, j) => (j === i && b.kind === "approval" ? { ...b, decision: e.decision } : b)) };
+      return { ...s, blocks: blocks.flatMap((b, j) => (j === i ? [] : j === t && b.kind === "tool" ? [{ ...b, approval: e.decision }] : [b])) };
+    }
     case "blocked":
       return { ...s, blocks: [...blocks, { kind: "blocked", tool: e.tool, summary: e.summary, reason: e.reason }] };
     case "todo_update": {

@@ -86,3 +86,45 @@ describe("compaction note", () => {
     expect(s.blocks[0]).toMatchObject({ kind: "note", text: expect.stringContaining("12 earlier messages") });
   });
 });
+
+describe("approvals are folded into their tool call", () => {
+  const events: Array<FlintEvent & { ts?: number }> = [
+    { type: "tool_call", id: "t1", name: "PowerShell", input: { command: "Get-ChildItem -Force" } },
+    { type: "approval_request", id: "a1", tool: "bash", summary: "Get-ChildItem -Force" },
+  ];
+
+  it("keeps the approval card while it is pending", () => {
+    const s = run(events);
+    expect(s.blocks.map((b) => b.kind)).toEqual(["tool", "approval"]);
+  });
+
+  it("shows the command once after it is answered, as a mark on the tool call", () => {
+    const s = run([...events, { type: "approval_response", id: "a1", decision: "once" }, { type: "tool_result", id: "t1", output: "ok" }]);
+    expect(s.blocks.map((b) => b.kind)).toEqual(["tool"]);
+    expect(s.blocks[0]).toMatchObject({ approval: "once", status: "done" });
+  });
+
+  it("records a denial on the tool call", () => {
+    const s = run([...events, { type: "approval_response", id: "a1", decision: "deny" }, { type: "tool_result", id: "t1", output: "denied", isError: true }]);
+    expect(s.blocks).toHaveLength(1);
+    expect(s.blocks[0]).toMatchObject({ approval: "deny", status: "error" });
+  });
+
+  it("pairs each answer with its own call across several commands", () => {
+    const three: Array<FlintEvent & { ts?: number }> = [];
+    for (const n of ["1", "2", "3"]) {
+      three.push({ type: "tool_call", id: `t${n}`, name: "Bash", input: { command: `cmd${n}` } }, { type: "approval_request", id: `a${n}`, tool: "bash", summary: `cmd${n}` });
+      three.push({ type: "approval_response", id: `a${n}`, decision: n === "2" ? "deny" : "once" }, { type: "tool_result", id: `t${n}`, output: "x" });
+      three.push({ type: "thinking", text: "next" });
+    }
+    const s = run(three);
+    const tools = s.blocks.filter((b) => b.kind === "tool");
+    expect(tools.map((b) => (b as { approval?: string }).approval)).toEqual(["once", "deny", "once"]);
+    expect(s.blocks.some((b) => b.kind === "approval")).toBe(false);
+  });
+
+  it("keeps a short line when an approval has no tool call before it", () => {
+    const s = run([{ type: "approval_request", id: "a1", tool: "bash", summary: "x" }, { type: "approval_response", id: "a1", decision: "once" }]);
+    expect(s.blocks).toEqual([expect.objectContaining({ kind: "approval", decision: "once" })]);
+  });
+});

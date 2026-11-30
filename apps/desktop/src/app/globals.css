@@ -148,13 +148,38 @@ button.chip:hover { background: var(--bg-3); }
 @keyframes pop { from { opacity: 0; transform: translateX(-50%) translateY(-6px) scale(0.98); } to { opacity: 1; transform: translateX(-50%); } }
 
 /* Rich text from the agent */
-.prose { font-size: 15px; line-height: 1.6; color: var(--t1); overflow-wrap: anywhere; }
-.prose p { margin: 0 0 10px; }
-.prose p:last-child { margin-bottom: 0; }
-.prose ul { margin: 0 0 10px; padding-left: 20px; }
-.prose code { font: 400 13px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--bg-3); }
-.prose pre { margin: 0 0 10px; padding: 12px 14px; border-radius: var(--r2); background: var(--bg-1); border: 1px solid var(--line-soft); overflow: auto; }
-.prose pre code { padding: 0; background: none; }
+.prose { font-size: 15px; line-height: 1.65; color: var(--t1); overflow-wrap: anywhere; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose p { margin: 0 0 12px; }
+.prose h1, .prose h2, .prose h3, .prose h4 { margin: 20px 0 8px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
+.prose h1 { font-size: 20px; } .prose h2 { font-size: 17px; } .prose h3 { font-size: 15px; } .prose h4 { font-size: 14px; color: var(--t2); }
+.prose ul, .prose ol { margin: 0 0 12px; padding-left: 22px; }
+.prose li { margin: 3px 0; }
+.prose li > p { margin: 0 0 4px; }
+.prose li > ul, .prose li > ol { margin: 4px 0 4px; }
+.prose ul { list-style: disc; } .prose ul ul { list-style: circle; } .prose ul ul ul { list-style: square; }
+.prose li::marker { color: var(--t3); }
+.prose strong { font-weight: 600; }
+.prose a { color: var(--spark); text-decoration: underline; text-underline-offset: 2px; }
+.prose a:hover { color: var(--spark-hi); }
+.prose hr { border: 0; border-top: 1px solid var(--line-soft); margin: 18px 0; }
+.prose blockquote { margin: 0 0 12px; padding: 2px 0 2px 14px; border-left: 2px solid var(--line); color: var(--t2); }
+.prose :not(pre) > code { font: 400 0.87em var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--bg-3); }
+.prose input[type="checkbox"] { margin-right: 6px; accent-color: var(--spark); }
+.table-wrap { margin: 0 0 14px; border: 1px solid var(--line-soft); border-radius: var(--r2); max-height: 420px; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.45; }
+.prose th { position: sticky; top: 0; background: var(--bg-2); text-align: left; font-weight: 600; color: var(--t2); }
+.prose th, .prose td { padding: 7px 12px; border-bottom: 1px solid var(--line-soft); }
+.prose tr:last-child td { border-bottom: 0; }
+.prose tbody tr:hover td { background: var(--bg-2); }
+.prose td:last-child, .prose th:last-child { white-space: nowrap; }
+.codeblock { margin: 0 0 14px; border: 1px solid var(--line-soft); border-radius: var(--r2); background: var(--bg-1); overflow: hidden; }
+.codeblock-bar { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 6px 0 12px; border-bottom: 1px solid var(--line-soft); }
+.codeblock pre { margin: 0; padding: 10px 14px; max-height: 420px; font: 400 12.5px/1.65 var(--mono); }
+.codeblock code { font: inherit; background: none; padding: 0; white-space: pre; }
+/* The streaming caret sits at the end of the last block, not on a line of its own. */
+.prose.streaming > :last-child::after { content: ""; display: inline-block; width: 7px; height: 1.05em; margin-left: 3px; vertical-align: -0.15em; border-radius: 1px; background: var(--spark); animation: blink 1.1s steps(1) infinite; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 0.9s linear infinite; }

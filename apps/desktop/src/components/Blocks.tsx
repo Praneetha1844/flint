@@ -4,7 +4,7 @@ import { Check, ChevronRight, ShieldAlert, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isDestructive, type Block } from "@/lib/reduce";
 import { Mark } from "./Mark";
-import { RichText } from "./RichText";
+import { CopyButton, RichText } from "./RichText";
 
 type Tool = Extract<Block, { kind: "tool" }>;
 type Approval = Extract<Block, { kind: "approval" }>;
@@ -50,20 +50,35 @@ export function ToolCard({ b, workspace }: { b: Tool; workspace?: string }) {
   const [open, setOpen] = useState(false);
   const running = b.status === "running";
   const out = b.output ?? "";
+  const input = (b.input ?? {}) as Record<string, unknown>;
+  const command = typeof input.command === "string" ? input.command : undefined;
+  const target = command ? undefined : toolSummary(b.input, workspace);
+  const answered = b.approval === "deny" ? "Denied" : b.approval === "always" ? "Always allowed" : b.approval === "once" ? "Approved" : undefined;
   return (
     <div className={`tool${open ? " open" : ""}${running ? " sheen" : ""}`} style={b.status === "error" ? { borderColor: "color-mix(in oklch, var(--bad) 40%, transparent)" } : undefined}>
       <button type="button" className="tool-head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span className={`dot ${running ? "run" : b.status === "error" ? "bad" : "ok"}`} />
-        <span>{label(b.name)}</span>
-        <span className="code" style={{ color: "var(--t3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{toolSummary(b.input, workspace)}</span>
-        <span className="meta mono" style={{ marginLeft: "auto", color: running ? "var(--spark)" : undefined }}>{running ? <Elapsed from={b.startedAt} /> : b.ms ? secs(b.ms) : ""}</span>
-        <ChevronRight className="chev" size={14} style={{ marginLeft: 0 }} />
+        <span className={`dot ${running ? "run" : b.status === "error" ? "bad" : "ok"}`} style={{ flex: "none" }} />
+        <span style={{ flex: "none" }}>{label(b.name)}</span>
+        <span className="code" style={{ color: "var(--t3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0, flex: "1 1 0" }}>{toolSummary(b.input, workspace)}</span>
+        {answered && <span className={`chip ${b.approval === "deny" ? "chip-bad" : ""}`} style={{ height: 20, padding: "0 8px", fontSize: 11, flex: "none" }}>{answered}</span>}
+        <span className="meta mono" style={{ flex: "none", whiteSpace: "nowrap", color: running ? "var(--spark)" : undefined }}>{running ? <Elapsed from={b.startedAt} /> : b.ms ? secs(b.ms) : ""}</span>
+        <ChevronRight className="chev" size={14} style={{ marginLeft: 0, flex: "none" }} />
       </button>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div className="tool-body" style={{ overflow: "hidden" }} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ type: "spring", stiffness: 380, damping: 32 }}>
-            <pre className="code scroll" style={{ margin: 0, padding: "10px 14px", maxHeight: 280, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-              {out ? (out.length > 6000 ? out.slice(0, 6000) + `\n… ${out.length - 6000} more characters` : out) : running ? "Running…" : "(no output)"}
+            {(command || target) && (
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "10px 6px 10px 14px", borderBottom: "1px solid var(--line-soft)" }}>
+                <pre className="code scroll" style={{ margin: 0, flex: "1 1 0", minWidth: 0, maxHeight: 200, whiteSpace: "pre-wrap", overflowWrap: "anywhere", color: "var(--t1)" }}>
+                  {command !== undefined && <span style={{ color: "var(--t3)" }}>$ </span>}{command ?? target}
+                </pre>
+                <CopyButton text={command ?? target ?? ""} label={command !== undefined ? "Copy command" : "Copy path"} />
+              </div>
+            )}
+            <div className="meta" style={{ padding: "8px 14px 0", fontSize: 11, letterSpacing: "0.06em", textTransform: "uppercase" }}>Output</div>
+            <pre className="code scroll" style={{ margin: 0, padding: "6px 14px 10px", maxHeight: 280, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+              {out ? (out.length > 6000 ? out.slice(0, 6000) + `
+… ${out.length - 6000} more characters` : out) : running ? "Running…" : "(no output)"}
             </pre>
           </motion.div>
         )}
