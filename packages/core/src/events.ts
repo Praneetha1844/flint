@@ -16,6 +16,8 @@ export type FlintEvent =
   | { type: "approval_response"; id: string; decision: Decision }
   | { type: "blocked"; tool: string; summary: string; reason: string }
   | { type: "todo_update"; todos: Todo[] }
+  /** The loop summarized older messages to stay inside the model window. */
+  | { type: "compacted"; summarizedMessages: number; tokensBefore: number }
   /** An increment. Consumers add up every usage event in a run. */
   | { type: "usage"; inputTokens: number; outputTokens: number; costUsd?: number }
   | { type: "error"; message: string; retryable: boolean }

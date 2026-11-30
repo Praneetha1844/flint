@@ -1,0 +1,1 @@
+Implement slugify(text) in src/slug.js. It lowercases the text, trims it, replaces every run of characters that are not a-z or 0-9 with a single hyphen, and removes hyphens from the start and end. Example: slugify("  Hello, World!  ") returns "hello-world".

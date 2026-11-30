@@ -1,0 +1,5 @@
+{
+  "name": "id-counter",
+  "private": true,
+  "type": "module"
+}

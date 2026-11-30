@@ -1,0 +1,1 @@
+Implement parseCsv(text) in src/csv.js. It returns an array of rows, each an array of string fields. Fields are separated by commas and rows by newlines (LF or CRLF). A field wrapped in double quotes may contain commas, newlines, and escaped quotes written as two double quotes. A trailing newline at the end of the text does not create an extra row.

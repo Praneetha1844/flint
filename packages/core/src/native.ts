@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type LanguageModel, type ModelMessage, stepCountIs, streamText } from "ai";
 import type { ApprovalBroker } from "./approvals";
 import type { AgentBackend, FlintEvent, RunInput } from "./events";
+import { type CompactionOptions, compactMessages, estimateTokens } from "./compaction";
 import { createGate } from "./permissions";
 import { AsyncQueue } from "./queue";
 import { createTools } from "./tools";
@@ -19,8 +20,8 @@ function instructions(workspace: string): string {
 }
 
 /** Flint's own loop: a model with tools, behind the permission gate. Conversation history lives in this closure. */
-export function createNativeBackend(opts: { model: LanguageModel; name?: string; maxSteps?: number }): AgentBackend {
-  // shortcut: history grows without limit. Add compaction at ~80% of the context window (planned).
+export function createNativeBackend(opts: { model: LanguageModel; name?: string; maxSteps?: number; compaction?: CompactionOptions | false }): AgentBackend {
+  // shortcut: compaction shortens the messages sent within one run only. The next run starts from the full history and compacts again if needed.
   const history: ModelMessage[] = [];
 
   return {
@@ -44,6 +45,15 @@ export function createNativeBackend(opts: { model: LanguageModel; name?: string;
             tools,
             stopWhen: stepCountIs(opts.maxSteps ?? 40),
             abortSignal: input.signal,
+            prepareStep: opts.compaction === false ? undefined : async ({ messages, steps }) => {
+              const c: CompactionOptions = opts.compaction || {};
+              const used = steps.at(-1)?.usage.inputTokens ?? estimateTokens(messages);
+              if (used < (c.contextWindow ?? 200_000) * (c.threshold ?? 0.8)) return undefined;
+              const r = await compactMessages(opts.model, messages, c.keepRecent ?? 6);
+              if (!r) return undefined;
+              emit({ type: "compacted", summarizedMessages: r.summarized, tokensBefore: used });
+              return { messages: r.messages };
+            },
           });
 
           for await (const part of result.fullStream) {

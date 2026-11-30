@@ -207,6 +207,8 @@ export function BlockView({ b, prev, isLast, running, who, workspace, onDecide }
       );
     case "thinking":
       return <Thinking text={b.text} />;
+    case "note":
+      return <div className="meta rise" style={{ textAlign: "center" }}>{b.text}</div>;
     case "tool":
       return <div className="rise"><ToolCard b={b} workspace={workspace} /></div>;
     case "todos":

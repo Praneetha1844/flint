@@ -1,0 +1,1 @@
+Convert readConfig in src/config.js from callback style to returning a Promise (no callback argument), and update getPort in src/app.js to be an async function that returns the port using it. Invalid JSON or a missing file must reject.

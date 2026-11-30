@@ -8,7 +8,8 @@ export type Block =
   | { kind: "todos"; todos: Todo[] }
   | { kind: "approval"; id: string; tool: string; summary: string; detail?: string; decision?: Decision }
   | { kind: "blocked"; tool: string; summary: string; reason: string }
-  | { kind: "error"; message: string };
+  | { kind: "error"; message: string }
+  | { kind: "note"; text: string };
 
 export type ViewState = {
   blocks: Block[];
@@ -61,6 +62,8 @@ export function reduce(s: ViewState, e: FlintEvent, ts?: number): ViewState {
       const plan: Block = { kind: "todos", todos: e.todos };
       return { ...s, blocks: i >= 0 ? blocks.map((b, j) => (j === i ? plan : b)) : [...blocks, plan] };
     }
+    case "compacted":
+      return { ...s, blocks: [...blocks, { kind: "note", text: `Summarized ${e.summarizedMessages} earlier messages to stay inside the model's context window.` }] };
     case "usage":
       return { ...s, usage: { input: s.usage.input + e.inputTokens, output: s.usage.output + e.outputTokens, cost: s.usage.cost + (e.costUsd ?? 0) } };
     case "error":

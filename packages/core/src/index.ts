@@ -10,3 +10,5 @@ export * from "./session";
 export * from "./tools";
 export * from "./workspace";
 export * from "./bench-types";
+export * from "./backends";
+export * from "./compaction";

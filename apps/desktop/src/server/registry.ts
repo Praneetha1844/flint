@@ -5,18 +5,17 @@ import os from "node:os";
 import path from "node:path";
 import {
   ApprovalBroker,
-  backendFor,
-  createNativeBackend,
+  createBackend,
   readEvents,
-  resolveModel,
   runSession,
   sessionLogPath,
   type AgentBackend,
+  type BackendChoice,
   type FlintEvent,
   type PermissionMode,
 } from "@flint/core";
 
-export type BackendChoice = "claude-code" | "opencode" | "native-anthropic" | "native-openai";
+export type { BackendChoice };
 export type SessionStatus = "running" | "waiting" | "done" | "error" | "interrupted";
 
 export type Live = {
@@ -46,16 +45,8 @@ export function getKey(provider: "anthropic" | "openai"): string | undefined {
 }
 
 export function makeBackend(choice: BackendChoice, o: { opencodeModel?: string; nativeModel?: string }): AgentBackend {
-  if (choice === "claude-code") return backendFor("claude-code");
-  if (choice === "opencode") {
-    const [providerID, ...rest] = (o.opencodeModel ?? "").split("/");
-    return backendFor("opencode", { opencodeModel: providerID && rest.length ? { providerID, modelID: rest.join("/") } : undefined });
-  }
-  const provider = choice === "native-anthropic" ? "anthropic" : "openai";
-  const apiKey = getKey(provider);
-  if (!apiKey) throw new Error(`Add a ${provider === "anthropic" ? "Anthropic" : "OpenAI"} API key in Settings to use Flint's own agent.`);
-  const model = o.nativeModel || (provider === "anthropic" ? "claude-sonnet-5-5" : "gpt-5.5");
-  return createNativeBackend({ model: resolveModel({ provider, model, apiKey }), name: `flint-${provider}` });
+  const provider = choice === "native-anthropic" ? "anthropic" : choice === "native-openai" ? "openai" : undefined;
+  return createBackend(choice, { ...o, apiKey: provider ? getKey(provider) : undefined });
 }
 
 const push = (live: Live, e: FlintEvent) => {

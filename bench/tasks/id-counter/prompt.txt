@@ -1,0 +1,1 @@
+nextId(prefix) in src/ids.js shares one counter across all prefixes. Each prefix must count separately: nextId("a") returns "a-1", then nextId("b") returns "b-1", then nextId("a") returns "a-2".

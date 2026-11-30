@@ -79,3 +79,10 @@ describe("isDestructive", () => {
     expect(isDestructive("edit_file", "rm -rf x")).toBe(false);
   });
 });
+
+describe("compaction note", () => {
+  it("adds a note to the timeline when the loop compacts", () => {
+    const s = run([{ type: "compacted", summarizedMessages: 12, tokensBefore: 170000 }]);
+    expect(s.blocks[0]).toMatchObject({ kind: "note", text: expect.stringContaining("12 earlier messages") });
+  });
+});

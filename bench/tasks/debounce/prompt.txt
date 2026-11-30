@@ -1,0 +1,1 @@
+Implement debounce(fn, ms) in src/debounce.js. It returns a function that waits ms milliseconds after its last call and then calls fn once with the arguments of that last call. The returned function also has a cancel() method that drops any pending call.
