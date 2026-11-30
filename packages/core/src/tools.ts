@@ -5,6 +5,7 @@ import { tool } from "ai";
 import { z } from "zod";
 import type { FlintEvent } from "./events";
 import type { Gate } from "./permissions";
+import { killTree } from "./proc";
 import { resolveInside } from "./workspace";
 
 const MAX_FILE_BYTES = 1_000_000;
@@ -16,12 +17,6 @@ export interface ToolContext {
   gate: Gate;
   emit: (e: FlintEvent) => void;
   signal?: AbortSignal;
-}
-
-function killTree(pid: number | undefined): void {
-  if (pid === undefined) return;
-  if (process.platform === "win32") spawn("taskkill", ["/pid", String(pid), "/T", "/F"], { windowsHide: true });
-  else process.kill(pid, "SIGKILL");
 }
 
 function runShell(command: string, cwd: string, timeoutMs: number, signal?: AbortSignal): Promise<string> {

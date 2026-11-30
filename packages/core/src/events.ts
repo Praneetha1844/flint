@@ -15,6 +15,7 @@ export type FlintEvent =
   | { type: "approval_response"; id: string; decision: Decision }
   | { type: "blocked"; tool: string; summary: string; reason: string }
   | { type: "todo_update"; todos: Todo[] }
+  /** An increment. Consumers add up every usage event in a run. */
   | { type: "usage"; inputTokens: number; outputTokens: number; costUsd?: number }
   | { type: "error"; message: string; retryable: boolean }
   | { type: "done"; reason: "complete" | "aborted" | "error" };
@@ -29,4 +30,6 @@ export interface RunInput {
 export interface AgentBackend {
   readonly name: string;
   run(input: RunInput, approvals: ApprovalBroker): AsyncIterable<FlintEvent>;
+  /** Stops any process the backend started. */
+  dispose?(): Promise<void>;
 }

@@ -37,3 +37,11 @@ Server: `opencode serve --port <n>`, with an optional `OPENCODE_CONFIG_CONTENT` 
 - Both CLIs expose token and cost totals, but only at run end (Claude Code `result`) or per assistant message (OpenCode `message.updated`). The `usage` event is therefore emitted per message or per run, not per delta.
 - Claude Code gives whole `assistant` messages plus partial deltas, and OpenCode gives parts plus deltas. The adapters map both to `text_delta`, `tool_call` and `tool_result`.
 - Flint stops only the processes it starts, tracked by PID or port. It never kills by image name.
+
+## Verified through Flint's adapters (live, 2026-11-30)
+
+Both adapters ran the read-then-write task with approvals answered by Flint, on both the approve and deny paths. The denied runs left no file and the CLI reported the refusal to the model.
+
+- Claude Code on Windows exposes a separate `PowerShell` tool next to `Bash`. Both map to Flint's `bash` rules, so the deny-list covers them.
+- OpenCode's password-protected local server works with HTTP basic auth (`opencode:<password>`).
+- Flint stops OpenCode by killing its process tree by PID when the backend is disposed.
