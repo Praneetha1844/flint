@@ -47,8 +47,15 @@ export function BenchView() {
             <p className="meta" style={{ margin: 0, lineHeight: 1.6 }}>Each task runs in a fresh copy of a small repository. Claude Code runs use your subscription, so start with one or two tasks to see the cost.</p>
           </div>
         )}
-        {report && (
-          <>
+        {report && <BenchTables report={report} />}
+      </div>
+    </main>
+  );
+}
+
+export function BenchTables({ report }: { report: BenchReport }) {
+  return (
+    <>
             <section className="card" style={{ padding: "8px 0 6px", overflow: "hidden" }} aria-label="Comparison">
               <div style={{ display: "grid", gridTemplateColumns: "minmax(0,2.2fr) minmax(0,2.4fr) repeat(4, minmax(0,1fr))", gap: 16, padding: "12px 22px" }}>
                 {["Backend", "Pass rate", "Median steps", "Median tokens", "Median cost", "Median time"].map((h) => <span key={h} className="label">{h}</span>)}
@@ -91,9 +98,6 @@ export function BenchView() {
                 </div>
               ))}
             </section>
-          </>
-        )}
-      </div>
-    </main>
+    </>
   );
 }
