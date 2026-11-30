@@ -6,6 +6,10 @@ import { resolveInside } from "@flint/core";
 
 const exec = promisify(execFile);
 
+// The agent can edit files in the project, including .gitattributes. These settings stop git from running
+// programs named in the repository's own config (fsmonitor, hooks, external diff and text converters) when Flint looks at it.
+const SAFE_GIT = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=" + (process.platform === "win32" ? "NUL" : "/dev/null"), "-c", "core.pager=cat", "-c", "diff.external=", "--no-optional-locks"];
+
 export type DiffLine = { kind: "hunk" | "ctx" | "add" | "del"; text: string; old?: number; new?: number };
 export type FileChange = { path: string; status: "M" | "A" | "D"; added: number; removed: number; lines: DiffLine[] };
 
@@ -31,7 +35,7 @@ export function parseUnified(patch: string): DiffLine[] {
 
 /** What changed in the workspace, read from git. Returns isGit:false when the folder is not a repository. */
 export async function workspaceChanges(workspace: string): Promise<{ isGit: boolean; files: FileChange[] }> {
-  const git = (args: string[]) => exec("git", ["-C", workspace, ...args], { maxBuffer: 8_000_000, windowsHide: true });
+  const git = (args: string[]) => exec("git", [...SAFE_GIT, "-C", workspace, ...args], { maxBuffer: 8_000_000, windowsHide: true, env: { ...process.env, GIT_OPTIONAL_LOCKS: "0", GIT_EXTERNAL_DIFF: "" } });
   let status: string;
   try {
     status = (await git(["status", "--porcelain", "-z", "--untracked-files=all"])).stdout;
@@ -47,7 +51,7 @@ export async function workspaceChanges(workspace: string): Promise<{ isGit: bool
       const lines = text.split("\n").slice(0, 400);
       files.push({ path: file, status: "A", added: lines.length, removed: 0, lines: [{ kind: "hunk", text: "@@ new file @@" }, ...lines.map((t, i): DiffLine => ({ kind: "add", text: t, new: i + 1 }))] });
     } else {
-      const patch = (await git(["diff", "--no-color", "-U3", "HEAD", "--", file]).catch(() => ({ stdout: "" }))).stdout;
+      const patch = (await git(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-U3", "HEAD", "--", file]).catch(() => ({ stdout: "" }))).stdout;
       const lines = parseUnified(patch);
       files.push({
         path: file,

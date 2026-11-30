@@ -103,3 +103,19 @@ describe("createGate", () => {
     expect(await pending).toMatch(/denied/);
   });
 });
+
+describe("git internals are protected", () => {
+  it.each([".git/config", ".git/hooks/pre-commit", "sub/.git/config", "a\\.git\\hooks\\x", ".GIT/config"])("blocks writes and edits to %s", (p) => {
+    expect(denyReason("write_file", { path: p })).toMatch(/git internals/);
+    expect(denyReason("edit_file", { path: p })).toMatch(/git internals/);
+    expect(denyReason("edit_file", { file_path: p })).toMatch(/git internals/); // the shape the CLI adapters pass
+  });
+  it.each([".gitignore", ".github/workflows/ci.yml", "src/git.ts", "my.git/file", "docs/gitconfig.md"])("allows %s", (p) => {
+    expect(denyReason("write_file", { path: p })).toBeNull();
+  });
+  it("is enforced by the gate in every mode, without asking", async () => {
+    const { events, gate } = makeGate("auto");
+    expect(await gate("write_file", { path: ".git/config" }, "Write .git/config")).toMatch(/Blocked/);
+    expect(events).toEqual([expect.objectContaining({ type: "blocked", reason: expect.stringMatching(/git internals/) })]);
+  });
+});

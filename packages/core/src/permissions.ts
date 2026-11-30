@@ -14,8 +14,17 @@ const DENY: Array<[RegExp, string]> = [
   [/\b(?:curl|wget|iwr|Invoke-WebRequest)\b[^|\n]*\|\s*(?:sh|bash|iex|Invoke-Expression)\b/i, "piping a download into a shell"],
 ];
 
+/** True when a path points into a git repository's internals. Editing .git/config or .git/hooks can make git run commands later. */
+export function isGitInternal(p: unknown): boolean {
+  return typeof p === "string" && p.split(/[\\/]+/).some((seg) => seg.toLowerCase() === ".git");
+}
+
 /** Hard block, applied in every mode. Returns why, or null when the call is not on the list. */
 export function denyReason(tool: string, input: unknown): string | null {
+  if (tool === "write_file" || tool === "edit_file") {
+    const i = (input ?? {}) as { path?: unknown; file_path?: unknown; notebook_path?: unknown };
+    return isGitInternal(i.path ?? i.file_path ?? i.notebook_path) ? "changing git internals (the .git folder)" : null;
+  }
   if (tool !== "bash") return null;
   const command = (input as { command?: unknown })?.command;
   if (typeof command !== "string") return null;
