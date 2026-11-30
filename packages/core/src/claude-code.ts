@@ -104,7 +104,7 @@ function summarize(tool: string, input: Json): string {
  * Drives the user's installed Claude Code CLI over stdio. Claude Code keeps its own login, so no key is needed.
  * Permission prompts come to Flint, which answers them through the same gate the native loop uses.
  */
-export function createClaudeCodeBackend(opts: { model?: string; bin?: string } = {}): AgentBackend {
+export function createClaudeCodeBackend(opts: { model?: string; bin?: string; /** Arguments placed before Flint's own, for example a script path when `bin` is node. */ binArgs?: string[] } = {}): AgentBackend {
   let resume: string | undefined;
 
   return {
@@ -118,6 +118,7 @@ export function createClaudeCodeBackend(opts: { model?: string; bin?: string } =
       let stderr = "";
 
       const args = [
+        ...(opts.binArgs ?? []),
         "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
         "--permission-mode", "manual", "--permission-prompts", "host", "--permission-prompt-tool", "stdio",
         ...(opts.model ? ["--model", opts.model] : []),
