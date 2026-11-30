@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline";
 import type { ApprovalBroker } from "./approvals";
 import type { AgentBackend, FlintEvent, RunInput, Todo } from "./events";
-import { createGate } from "./permissions";
+import { changeDetail, createGate } from "./permissions";
 import { killTree } from "./proc";
 import { AsyncQueue } from "./queue";
 import { resolveInside } from "./workspace";
@@ -87,6 +87,13 @@ export function gateName(tool: string): string {
 
 const pathOf = (input: Json): string | undefined => input?.file_path ?? input?.notebook_path ?? input?.path;
 
+function detailOf(tool: string, input: Json): string | undefined {
+  if (tool === "Write" && typeof input?.content === "string") return changeDetail(undefined, input.content);
+  if (tool === "Edit" && typeof input?.new_string === "string") return changeDetail(input.old_string, input.new_string);
+  if (tool === "MultiEdit" && Array.isArray(input?.edits)) return input.edits.slice(0, 5).map((e: Json) => changeDetail(e.old_string, String(e.new_string ?? ""), 20)).join("\n");
+  return undefined;
+}
+
 function summarize(tool: string, input: Json): string {
   if (isShell(tool)) return String(input?.command ?? "");
   const p = pathOf(input);
@@ -136,7 +143,7 @@ export function createClaudeCodeBackend(opts: { model?: string; bin?: string } =
             denial = `Path is outside the workspace: ${p}`;
           }
         }
-        denial ??= await gate(gateName(tool), isShell(tool) ? { command: toolInput?.command } : toolInput, summarize(tool, toolInput));
+        denial ??= await gate(gateName(tool), isShell(tool) ? { command: toolInput?.command } : toolInput, summarize(tool, toolInput), detailOf(tool, toolInput));
         send({
           type: "control_response",
           response: {

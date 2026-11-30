@@ -4,7 +4,7 @@ import path from "node:path";
 import { tool } from "ai";
 import { z } from "zod";
 import type { FlintEvent } from "./events";
-import type { Gate } from "./permissions";
+import { changeDetail, type Gate } from "./permissions";
 import { killTree } from "./proc";
 import { resolveInside } from "./workspace";
 
@@ -65,8 +65,8 @@ export function createTools(ctx: ToolContext) {
   // Forward slashes everywhere so the model sees one path style on every OS.
   const rel = (p: string) => path.relative(ctx.workspace, p).split(path.sep).join("/") || ".";
   // Gate first, then run. Failures throw so the model sees an error result, not a fake success.
-  const guarded = async (name: string, input: unknown, summary: string, run: () => Promise<string>) => {
-    const denied = await ctx.gate(name, input, summary);
+  const guarded = async (name: string, input: unknown, summary: string, run: () => Promise<string>, detail?: string) => {
+    const denied = await ctx.gate(name, input, summary, detail);
     if (denied) throw new Error(denied);
     return run();
   };
@@ -101,7 +101,7 @@ export function createTools(ctx: ToolContext) {
           await mkdir(path.dirname(file), { recursive: true });
           await writeFile(file, i.content);
           return `Wrote ${Buffer.byteLength(i.content)} bytes to ${rel(file)}`;
-        }),
+        }, changeDetail(undefined, i.content)),
     }),
 
     edit_file: tool({
@@ -122,7 +122,7 @@ export function createTools(ctx: ToolContext) {
           await writeFile(file, text.split(i.old_string).join(i.new_string));
           const lines = (s: string) => s.split("\n").length;
           return `Edited ${rel(file)}: ${count} replacement${count > 1 ? "s" : ""} (+${lines(i.new_string) * count} −${lines(i.old_string) * count} lines)`;
-        }),
+        }, changeDetail(i.old_string, i.new_string)),
     }),
 
     list_dir: tool({

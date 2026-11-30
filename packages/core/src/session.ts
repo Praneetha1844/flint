@@ -20,12 +20,19 @@ export async function* runSession(o: {
   broker: ApprovalBroker;
   logDir: string;
   sessionId: string;
+  /** False for follow-up prompts in an existing session, so the log keeps a single session_start. */
+  first?: boolean;
 }): AsyncGenerator<FlintEvent> {
   const file = sessionLogPath(o.logDir, o.sessionId);
   await mkdir(o.logDir, { recursive: true });
-  const start: FlintEvent = { type: "session_start", sessionId: o.sessionId, backend: o.backend.name, workspace: o.input.workspace, mode: o.input.mode };
-  await appendEvent(file, start);
-  yield start;
+  const head: FlintEvent[] = [
+    ...(o.first === false ? [] : [{ type: "session_start", sessionId: o.sessionId, backend: o.backend.name, workspace: o.input.workspace, mode: o.input.mode } as FlintEvent]),
+    { type: "user_message", text: o.input.prompt },
+  ];
+  for (const e of head) {
+    await appendEvent(file, e);
+    yield e;
+  }
   for await (const e of o.backend.run(o.input, o.broker)) {
     await appendEvent(file, e);
     yield e;

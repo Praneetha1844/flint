@@ -9,3 +9,4 @@ export * from "./permissions";
 export * from "./session";
 export * from "./tools";
 export * from "./workspace";
+export * from "./bench-types";

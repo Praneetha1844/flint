@@ -160,7 +160,7 @@ export function createOpenCodeBackend(opts: { model?: { providerID: string; mode
               }
             }
             const command = String(p.metadata?.command ?? (p.patterns ?? []).join(" "));
-            denial ??= await gate(isBash ? "bash" : "edit_file", isBash ? { command } : { path: file }, isBash ? command : `Edit ${file ? path.relative(input.workspace, file).split(path.sep).join("/") : (p.patterns ?? []).join(", ")}`);
+            denial ??= await gate(isBash ? "bash" : "edit_file", isBash ? { command } : { path: file }, isBash ? command : `Edit ${file ? path.relative(input.workspace, file).split(path.sep).join("/") : (p.patterns ?? []).join(", ")}`, typeof p.metadata?.diff === "string" ? p.metadata.diff.slice(0, 6000) : undefined);
             await call(`/permission/${p.id}/reply`, { method: "POST", body: JSON.stringify(denial ? { reply: "reject", message: denial } : { reply: "once" }) });
           };
 

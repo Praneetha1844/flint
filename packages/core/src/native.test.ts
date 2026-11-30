@@ -107,6 +107,7 @@ describe("runSession", () => {
 
     const logged = await readEvents(sessionLogPath(logDir, "s1"));
     expect(logged[0]).toMatchObject({ type: "session_start", sessionId: "s1", backend: "flint-native" });
+    expect(logged[1]).toEqual(expect.objectContaining({ type: "user_message", text: "hi" }));
     expect(logged.map(({ ts, ...e }) => e)).toEqual(seen);
     expect(logged.every((e) => typeof e.ts === "number")).toBe(true);
   });

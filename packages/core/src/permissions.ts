@@ -33,7 +33,16 @@ export function needsApproval(mode: PermissionMode, tool: string): boolean {
   return true;
 }
 
-export type Gate = (tool: string, input: unknown, summary: string) => Promise<string | null>;
+export type Gate = (tool: string, input: unknown, summary: string, detail?: string) => Promise<string | null>;
+
+/** A short +/- preview of a change for the approval card. Not a real diff: old lines first, then new lines. */
+export function changeDetail(oldText: string | undefined, newText: string, maxLines = 60): string {
+  const lines = [
+    ...(oldText ? oldText.split("\n").map((l) => `-${l}`) : []),
+    ...newText.split("\n").map((l) => `+${l}`),
+  ];
+  return lines.slice(0, maxLines).join("\n") + (lines.length > maxLines ? `\n… ${lines.length - maxLines} more lines` : "");
+}
 
 /** Returns null when the call may run, or a message explaining why it may not. */
 export function createGate(deps: {
@@ -43,7 +52,7 @@ export function createGate(deps: {
   newId: () => string;
 }): Gate {
   const always = new Set<string>();
-  return async (tool, input, summary) => {
+  return async (tool, input, summary, detail) => {
     const reason = denyReason(tool, input);
     if (reason) {
       deps.emit({ type: "blocked", tool, summary, reason });
@@ -57,7 +66,7 @@ export function createGate(deps: {
 
     const id = deps.newId();
     const answer = deps.broker.request(id); // register before emitting so a fast reply is never lost
-    deps.emit({ type: "approval_request", id, tool, summary });
+    deps.emit({ type: "approval_request", id, tool, summary, ...(detail ? { detail } : {}) });
     const decision = await answer;
     deps.emit({ type: "approval_response", id, decision });
     if (decision === "deny") return "The user denied this action.";

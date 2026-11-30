@@ -7,11 +7,12 @@ export type Todo = { content: string; status: "pending" | "in_progress" | "done"
 /** The one event stream every backend (native loop or CLI adapter) emits and the UI renders. */
 export type FlintEvent =
   | { type: "session_start"; sessionId: string; backend: string; workspace: string; mode: PermissionMode }
+  | { type: "user_message"; text: string }
   | { type: "text_delta"; text: string }
   | { type: "thinking"; text: string }
   | { type: "tool_call"; id: string; name: string; input: unknown }
   | { type: "tool_result"; id: string; output: string; isError?: boolean }
-  | { type: "approval_request"; id: string; tool: string; summary: string }
+  | { type: "approval_request"; id: string; tool: string; summary: string; /** What the action would change, as +/- lines, when known. */ detail?: string }
   | { type: "approval_response"; id: string; decision: Decision }
   | { type: "blocked"; tool: string; summary: string; reason: string }
   | { type: "todo_update"; todos: Todo[] }
