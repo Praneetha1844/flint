@@ -10,7 +10,9 @@
     "electron": "electron .",
     "dev:electron": "concurrently -k -n next,electron \"npm run dev\" \"wait-on tcp:127.0.0.1:3210 && cross-env FLINT_DEV_URL=http://127.0.0.1:3210 electron .\"",
     "build:app": "next build && node scripts/prepare-standalone.mjs",
-    "start:desktop": "npm run build:app && electron ."
+    "start:desktop": "npm run build:app && electron .",
+    "dist:dir": "npm run build:app && electron-builder --win dir",
+    "dist": "npm run build:app && electron-builder --win nsis"
   },
   "dependencies": {
     "@flint/core": "*",
@@ -29,7 +31,33 @@
     "@types/react-dom": "^19.3.0",
     "concurrently": "^10.0.0",
     "cross-env": "^7.0.3",
-    "electron": "^45.5.0",
+    "electron": "45.5.0",
+    "electron-builder": "^26.18.0",
     "wait-on": "^9.5.0"
-  }
+  },
+  "description": "Flint: an agentic coding harness for the desktop.",
+  "build": {
+    "appId": "app.flint.desktop",
+    "productName": "Flint",
+    "directories": {
+      "output": "dist"
+    },
+    "asar": false,
+    "files": [
+      "electron/**",
+      ".next/standalone/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "author": "Praneetha1844"
 }
