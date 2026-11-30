@@ -92,7 +92,7 @@ type Server = { url: string; auth: string; child: ChildProcess };
  * on a random port, behind a random password. Flint forces OpenCode to ask before edits and commands, then
  * answers those requests through the same gate as every other backend.
  */
-export function createOpenCodeBackend(opts: { model?: { providerID: string; modelID: string }; bin?: string } = {}): AgentBackend {
+export function createOpenCodeBackend(opts: { model?: { providerID: string; modelID: string }; bin?: string; /** How long to wait for OpenCode to stop after an abort before giving up on it. Default 5000. */ abortGraceMs?: number } = {}): AgentBackend {
   let server: Promise<Server> | undefined;
   let sessionId: string | undefined;
 
@@ -147,6 +147,8 @@ export function createOpenCodeBackend(opts: { model?: { providerID: string; mode
           const onAbort = () => {
             broker.cancelAll();
             void call(`/session/${sid}/abort`, { method: "POST" }).catch(() => {});
+            // A stalled provider may never report idle. Stop listening rather than hang the caller.
+            setTimeout(() => ctrl.abort(), opts.abortGraceMs ?? 5000).unref?.();
           };
           input.signal?.addEventListener("abort", onAbort, { once: true });
 
@@ -214,7 +216,7 @@ export function createOpenCodeBackend(opts: { model?: { providerID: string; mode
           }
         } catch (e) {
           if (!finished) {
-            emit({ type: "error", message: e instanceof Error ? e.message : String(e), retryable: false });
+            if (!input.signal?.aborted) emit({ type: "error", message: e instanceof Error ? e.message : String(e), retryable: false });
             emit({ type: "done", reason: input.signal?.aborted ? "aborted" : "error" });
           }
         } finally {
