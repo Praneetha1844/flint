@@ -123,7 +123,7 @@ export function createClaudeCodeBackend(opts: { model?: string; bin?: string } =
         ...(opts.model ? ["--model", opts.model] : []),
         ...(resume ? ["--resume", resume] : []),
       ];
-      const child = spawn(opts.bin ?? "claude", args, { cwd: input.workspace, stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+      const child = spawn(/*turbopackIgnore: true*/ opts.bin ?? "claude", args, { cwd: input.workspace, stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
       const send = (o: object) => child.stdin.write(JSON.stringify(o) + "\n");
 
       const stop = () => {

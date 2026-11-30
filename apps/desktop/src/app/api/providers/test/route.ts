@@ -1,5 +1,5 @@
 import os from "node:os";
-import { type CliId, testBackend } from "@flint/core";
+import { testBackend } from "@flint/core";
 import { guard, json } from "@/server/guard";
 import { makeBackend, type BackendChoice } from "@/server/registry";
 
@@ -22,4 +22,3 @@ export async function POST(req: Request) {
   }
 }
 
-export type { CliId };

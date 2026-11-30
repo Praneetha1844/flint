@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start -p 3210 -H 127.0.0.1",
     "electron": "electron .",
-    "dev:electron": "concurrently -k -n next,electron \"npm run dev\" \"wait-on tcp:127.0.0.1:3210 && cross-env FLINT_DEV_URL=http://127.0.0.1:3210 electron .\""
+    "dev:electron": "concurrently -k -n next,electron \"npm run dev\" \"wait-on tcp:127.0.0.1:3210 && cross-env FLINT_DEV_URL=http://127.0.0.1:3210 electron .\"",
+    "build:app": "next build && node scripts/prepare-standalone.mjs",
+    "start:desktop": "npm run build:app && electron ."
   },
   "dependencies": {
     "@flint/core": "*",

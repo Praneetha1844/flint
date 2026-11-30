@@ -99,7 +99,7 @@ export function createOpenCodeBackend(opts: { model?: { providerID: string; mode
   const start = async (): Promise<Server> => {
     const port = await freePort();
     const password = randomBytes(16).toString("hex");
-    const child = spawn(opts.bin ?? "opencode", ["serve", "--port", String(port), "--hostname", "127.0.0.1", "--pure"], {
+    const child = spawn(/*turbopackIgnore: true*/ opts.bin ?? "opencode", ["serve", "--port", String(port), "--hostname", "127.0.0.1", "--pure"], {
       env: { ...process.env, OPENCODE_SERVER_PASSWORD: password, OPENCODE_CONFIG_CONTENT: JSON.stringify({ permission: { edit: "ask", bash: "ask" } }) },
       shell: needsShell,
       windowsHide: true,
