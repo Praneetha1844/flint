@@ -40,12 +40,15 @@ async function runOne(choice: BackendChoice, task: Task, o: ReturnType<typeof pa
   let tokens = 0;
   let costUsd = 0;
   let error: string | undefined;
+  let providerError = false;
+  let spoke = false;
   try {
     // "auto" so nothing waits for a human. The deny-list still applies in this mode.
     for await (const e of backend.run({ prompt: task.prompt, workspace: ws, mode: "auto", signal: abort.signal }, new ApprovalBroker()) as AsyncIterable<FlintEvent>) {
       if (e.type === "tool_call") steps++;
+      else if (e.type === "text_delta") spoke = true;
       else if (e.type === "usage") (tokens += e.inputTokens + e.outputTokens), (costUsd += e.costUsd ?? 0);
-      else if (e.type === "error") error = e.message;
+      else if (e.type === "error") (error = e.message), (providerError = true);
     }
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
@@ -56,8 +59,10 @@ async function runOne(choice: BackendChoice, task: Task, o: ReturnType<typeof pa
   if (abort.signal.aborted) error = `timed out after ${o.timeoutMin} min`;
   const result = verify(task, ws);
   if (!result.pass && !error) error = result.output;
+  // The agent never started: a stalled or failing provider says nothing about the agent, so it is not scored as a failure.
+  const noResult = !result.pass && steps === 0 && !spoke && (providerError || abort.signal.aborted);
   if (!o.keep) rmSync(ws, { recursive: true, force: true });
-  return { task: task.id, pass: result.pass, steps, tokens, costUsd, ms: Date.now() - started, ...(error ? { error } : {}) };
+  return { task: task.id, pass: result.pass, ...(noResult ? { noResult } : {}), steps, tokens, costUsd, ms: Date.now() - started, ...(error ? { error } : {}) };
 }
 
 async function main() {
@@ -97,7 +102,7 @@ async function main() {
       const out = await runOne(choice, task, o);
       run.outcomes.push(out);
       save(); // partial results survive an interrupted run
-      console.log(`${out.pass ? "PASS" : "FAIL"}  ${String(out.steps).padStart(2)} steps  ${String(out.tokens).padStart(7)} tokens  $${out.costUsd.toFixed(2)}  ${(out.ms / 1000).toFixed(1)}s${out.pass ? "" : "  " + (out.error ?? "").slice(0, 80)}`);
+      console.log(`${out.pass ? "PASS" : out.noResult ? "NONE" : "FAIL"}  ${String(out.steps).padStart(2)} steps  ${String(out.tokens).padStart(7)} tokens  $${out.costUsd.toFixed(2)}  ${(out.ms / 1000).toFixed(1)}s${out.pass ? "" : "  " + (out.error ?? "").slice(0, 80)}`);
     }
     const passed = run.outcomes.filter((x) => x.pass).length;
     console.log(`  -> ${passed}/${run.outcomes.length} passed\n`);

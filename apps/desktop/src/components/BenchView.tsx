@@ -15,7 +15,8 @@ function stats(run: BenchRun) {
   const o = run.outcomes;
   return {
     passed: o.filter((x) => x.pass).length,
-    total: o.length,
+    total: o.filter((x) => !x.noResult).length,
+    noResult: o.filter((x) => x.noResult).length,
     steps: median(o.map((x) => x.steps)),
     tokens: median(o.map((x) => x.tokens)),
     cost: median(o.map((x) => x.costUsd)),
@@ -69,6 +70,7 @@ export function BenchTables({ report }: { report: BenchReport }) {
                     <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
                       <span style={{ flex: "1 1 0", height: 8, borderRadius: 4, background: "var(--bg-3)", overflow: "hidden" }}><span style={{ display: "block", width: `${pct}%`, height: "100%", background: "var(--spark)", transition: "width .6s var(--ease)" }} /></span>
                       <span className="mono" style={{ width: 44 }}>{s.passed}/{s.total}</span>
+                      {s.noResult > 0 && <span className="meta" title="The provider stalled or errored before the agent did anything, so these are not counted as failures." style={{ whiteSpace: "nowrap" }}>+{s.noResult} no result</span>}
                     </span>
                     <span className="mono">{s.steps}</span><span className="mono">{fmtTokens(s.tokens)}</span><span className="mono">{s.cost ? `$${s.cost.toFixed(2)}` : "$0.00"}</span><span className="mono">{fmtTime(s.ms)}</span>
                   </div>
@@ -77,7 +79,7 @@ export function BenchTables({ report }: { report: BenchReport }) {
             </section>
 
             <section className="card" style={{ padding: "20px 22px", display: "flex", flexDirection: "column", gap: 12 }} aria-label="Task by task">
-              <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}><span className="label">Task by task</span><span className="meta">Same hidden tests decide every cell.</span></div>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}><span className="label">Task by task</span><span className="meta">Same hidden tests decide every cell. A dash means no result: the provider stalled before the agent started.</span></div>
               <div style={{ display: "flex", gap: 8, paddingBottom: 4 }}>
                 <span style={{ width: 170 }} />
                 {report.runs.map((r) => <span key={r.id} className="meta" style={{ flex: "1 1 0", textAlign: "center", fontSize: 11 }}>{r.label}</span>)}
@@ -89,8 +91,8 @@ export function BenchTables({ report }: { report: BenchReport }) {
                     const o = r.outcomes.find((x) => x.task === t);
                     return (
                       <span key={r.id} style={{ flex: "1 1 0", display: "flex", justifyContent: "center" }} title={o?.error}>
-                        <span style={{ display: "grid", placeItems: "center", width: 30, height: 26, borderRadius: 7, background: o ? (o.pass ? "var(--ok-wash)" : "var(--bad-wash)") : "var(--bg-3)", color: o ? (o.pass ? "var(--ok)" : "var(--bad)") : "var(--t3)" }}>
-                          {o ? (o.pass ? <Check size={14} /> : <X size={14} />) : "–"}
+                        <span style={{ display: "grid", placeItems: "center", width: 30, height: 26, borderRadius: 7, background: o && !o.noResult ? (o.pass ? "var(--ok-wash)" : "var(--bad-wash)") : "var(--bg-3)", color: o && !o.noResult ? (o.pass ? "var(--ok)" : "var(--bad)") : "var(--t3)" }}>
+                          {o && !o.noResult ? (o.pass ? <Check size={14} /> : <X size={14} />) : "–"}
                         </span>
                       </span>
                     );
