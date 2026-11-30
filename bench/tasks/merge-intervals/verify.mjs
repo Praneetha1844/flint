@@ -1,0 +1,20 @@
+import { assert, check, load } from "../_lib.mjs";
+await check(async () => {
+  const { mergeIntervals } = await load("src/intervals.js");
+  assert.deepEqual(mergeIntervals([[1, 3], [2, 6], [8, 10], [15, 18]]), [[1, 6], [8, 10], [15, 18]]);
+  assert.deepEqual(mergeIntervals([[1, 4], [4, 5]]), [[1, 5]], "touching intervals merge");
+  assert.deepEqual(mergeIntervals([[1, 10], [2, 3], [4, 5]]), [[1, 10]], "contained intervals merge");
+  assert.deepEqual(mergeIntervals([[5, 6], [1, 2], [3, 4]]), [[1, 2], [3, 4], [5, 6]], "unsorted input");
+  assert.deepEqual(mergeIntervals([]), []);
+  assert.deepEqual(mergeIntervals([[2, 2]]), [[2, 2]]);
+  assert.deepEqual(mergeIntervals([[1, 5], [1, 2], [0, 1]]), [[0, 5]]);
+  assert.deepEqual(mergeIntervals([[-5, -1], [-3, 2]]), [[-5, 2]]);
+  const input = [[8, 9], [1, 3], [2, 4]];
+  const copy = JSON.parse(JSON.stringify(input));
+  const out = mergeIntervals(input);
+  assert.deepEqual(input, copy, "the input must not be changed");
+  out[0].push(99);
+  assert.deepEqual(input, copy, "returned pairs must not be the input's arrays");
+  assert.throws(() => mergeIntervals([[3, 1]]), TypeError);
+  assert.throws(() => mergeIntervals([[1, 2], [9, 4]]), TypeError);
+});

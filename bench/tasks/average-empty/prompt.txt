@@ -1,1 +1,0 @@
-average([]) in src/stats.js returns NaN. It should return 0. Do not change how non-empty arrays behave.

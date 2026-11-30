@@ -1,1 +1,0 @@
-Add and export a function clamp(n, min, max) to src/math.js. It returns n limited to the range from min to max.

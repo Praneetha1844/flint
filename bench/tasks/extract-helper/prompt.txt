@@ -1,1 +1,0 @@
-src/cart.js and src/invoice.js format prices the same way. Extract that into one exported function formatPrice(cents) in a new file src/format.js and use it in both files. Behaviour must not change.
